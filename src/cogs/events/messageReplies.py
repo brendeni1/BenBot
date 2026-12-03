@@ -51,6 +51,9 @@ SINGLETON_REPLIES = {
         "https://files.brendenian.net/BRNDN/cliznyth.png",
         "https://files.brendenian.net/BRNDN/61AXf5.png",
         "https://files.brendenian.net/BRNDN/H8v1zH.png",
+        "https://files.brendenian.net/BRNDN/eJY-DX.png",
+        "https://files.brendenian.net/BRNDN/_duMOS.png",
+        "https://files.brendenian.net/BRNDN/oRYjp_.png",
         """
         Do you want a Deputy Mayor with a proven record of business success and strong decision-making?
 
