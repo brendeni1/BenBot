@@ -38,8 +38,8 @@ TRAILER_SEARCH_CUTOFF = 40.0
 TRAILER_SEARCH_INIT_AMOUNT = 250
 TRAILER_SEARCH_KEYWORDS = ""
 
-LANDMARK_LOGO = "https://files.brendenian.net/BRNDN/hidg4zuf.jpg"
-CINEPLEX_LOGO = "https://files.brendenian.net/BRNDN/xclcj1ub.png"
+LANDMARK_LOGO = "https://share.brendenian.net/raw/hidg4zuf.jpg"
+CINEPLEX_LOGO = "https://share.brendenian.net/raw/xclcj1ub.png"
 
 EXCLUDED_LANDMARK_BULLSHIT = ["Mystery Movie", "Behind the Scenes"]
 

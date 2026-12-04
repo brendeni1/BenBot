@@ -733,7 +733,7 @@ class AlbumRatings(commands.Cog):
             except discord.errors.NotFound:
                 pass
 
-        music.commitTrackFlags(unpackedRating)   # <-- add here
+        music.commitTrackFlags(unpackedRating)  # <-- add here
 
         packedAlbumRating = unpackedRating.packAlbumRating(ratingMessage)
         database.setOne(
@@ -1381,98 +1381,102 @@ class AlbumRatings(commands.Cog):
         await reply.send(ctx)
 
     @albumRatings.command(
-        description="Update the objects in the DB on all ratings. (OWNER ONLY)",
+        description="Fix underscores in migrated Zipline cover links. (OWNER ONLY)",
         guild_ids=[799341195109203998],
     )
     @is_owner_only()
-    async def updateallobjects(
-        self,
-        ctx: discord.ApplicationContext,
-    ):
+    async def updateallobjects(self, ctx: discord.ApplicationContext):
         await ctx.defer()
 
         database = LocalDatabase(database="albumratings")
         results = database.get("SELECT * FROM ratings")
+        rating_channel = self.bot.get_channel(
+            RATING_CHANNEL
+        ) or await self.bot.fetch_channel(RATING_CHANNEL)
 
-        rating_channel = self.bot.get_channel(RATING_CHANNEL) or await self.bot.fetch_channel(RATING_CHANNEL)
-
-        old_domains = (
-            "i.breia.net",
-            "cdn.breia.net",
-            "cdn.brendenian.net",
-            "i.brendenian.net",
-        )
-
-        def update_image_url(url: str | None) -> str | None:
-            if not url or not any(domain in url for domain in old_domains):
+        def fix_zipline_url(url: str | None) -> str | None:
+            if not url:
                 return url
 
-            parsed = urllib.parse.urlparse(url)
-            filename = posixpath.basename(parsed.path).lower()
-            return f"https://files.brendenian.net/BRNDN/{filename}"
+            parsed = urllib.parse.urlsplit(url)
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname != "share.brendenian.net"
+                or not parsed.path.startswith("/raw/")
+            ):
+                return url
+
+            fixed_path = parsed.path.replace("_", "-")
+            if fixed_path == parsed.path:
+                return url
+
+            return parsed._replace(path=fixed_path).geturl()
+
+        updated_count = 0
+        failed_count = 0
 
         for result in results:
             try:
                 rating = music.SmallRating(result)
-                unpackedRating = music.unpackAlbumRating(self.bot, rating.serializedRating)
+                unpackedRating = music.unpackAlbumRating(
+                    self.bot, rating.serializedRating
+                )
 
-                updated = False
+                cover = unpackedRating.coverImage
+                custom_cover = getattr(unpackedRating, "customCoverImage", None)
 
-                # Check and update coverImage
-                if unpackedRating.coverImage and any(domain in unpackedRating.coverImage for domain in old_domains):
-                    unpackedRating.coverImage = update_image_url(unpackedRating.coverImage)
-                    updated = True
+                fixed_cover = fix_zipline_url(cover)
+                fixed_custom_cover = fix_zipline_url(custom_cover)
 
-                # Check and update customCoverImage if present
-                if getattr(unpackedRating, "customCoverImage", None) and any(
-                    domain in unpackedRating.customCoverImage for domain in old_domains
-                ):
-                    unpackedRating.customCoverImage = update_image_url(unpackedRating.customCoverImage)
-                    updated = True
+                if fixed_cover == cover and fixed_custom_cover == custom_cover:
+                    continue
 
-                # Fetch the associated message
+                unpackedRating.coverImage = fixed_cover
+                if fixed_custom_cover != custom_cover:
+                    unpackedRating.customCoverImage = fixed_custom_cover
+
                 target_message: discord.Message | None = None
-                if rating.lastRelatedMessage and rating_channel:
+                if rating.lastRelatedMessage:
                     try:
-                        target_message = await rating_channel.fetch_message(rating.lastRelatedMessage)
-                    except (discord.NotFound, discord.HTTPException):
-                        target_message = None
+                        target_message = await rating_channel.fetch_message(
+                            rating.lastRelatedMessage
+                        )
+                    except discord.NotFound:
+                        pass
 
-                # Edit the message BEFORE packing, because packAlbumRating destructively 
-                # changes unpackedRating.createdBy into an integer
+                # Build the embed before packing, which converts createdBy to an ID.
                 if target_message:
-                    finishedEmbed = music.AlbumRatingEmbedReply(unpackedRating)
-                    view = music.FinishedRatingPersistentMessageButtonsView(unpackedRating.link)
-                    await target_message.edit(embed=finishedEmbed, view=view)
+                    embed = music.AlbumRatingEmbedReply(unpackedRating)
+                    view = music.FinishedRatingPersistentMessageButtonsView(
+                        unpackedRating.link
+                    )
+                    await target_message.edit(embed=embed, view=view)
                     await asyncio.sleep(0.5)
 
-                # Pack the updated album rating
-                message_ref = target_message or discord.Object(id=rating.lastRelatedMessage)
-                packedAlbumRating = unpackedRating.packAlbumRating(message_ref)
+                message_ref = target_message or discord.Object(
+                    id=rating.lastRelatedMessage
+                )
+                packed_rating = unpackedRating.packAlbumRating(message_ref)
 
-                # Update the serialized rating in the database
                 database.setOne(
                     """
                     UPDATE ratings
                     SET serializedRating = ?
                     WHERE ratingID = ?
                     """,
-                    (
-                        packedAlbumRating.serializedRating,
-                        rating.ratingID,
-                    ),
+                    (packed_rating.serializedRating, rating.ratingID),
                 )
+                updated_count += 1
 
             except Exception as e:
+                failed_count += 1
                 print(f"Failed to update rating row {result[0]}: {e}")
-                continue
 
         reply = EmbedReply(
             "Album Ratings - Update All Objects",
             "albumratings",
-            description="All ratings updated!",
+            description=f"Updated {updated_count} rating(s). Failed {failed_count}.",
         )
-
         await reply.send(ctx)
 
 

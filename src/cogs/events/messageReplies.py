@@ -9,51 +9,52 @@ from src.errors import *
 from src import constants
 
 SINGLETON_REPLIES = {
-    r"\bwe\b": ['"we" 🥀', "https://files.brendenian.net/BRNDN/dbyjgfhe.gif"],
+    r"\bwe\b": ['"we" 🥀', "https://share.brendenian.net/raw/dbyjgfhe.gif"],
     r"(\bi guess bro\b)|(\bigb\b)": [
-        "https://files.brendenian.net/BRNDN/dbyjgfhe.gif",
+        "https://share.brendenian.net/raw/dbyjgfhe.gif",
     ],
-    r"\b(soft hands)|(blue collar)\b": ["https://files.brendenian.net/BRNDN/cfp1ao8r.gif"],
-    r"((a|i)(llah))|(\bhabibi\b)": ["https://files.brendenian.net/BRNDN/bvk0dwna.png"],
-    r"(unemploy(ed|ment))": ["https://files.brendenian.net/BRNDN/rzebgwmn.gif"],
-    r"(\bemploy(ed|ment))": ["https://files.brendenian.net/BRNDN/kjd8a4o3.gif"],
-    r"hmm+": ["https://files.brendenian.net/BRNDN/ucufsvit.gif"],
+    r"\b(soft hands)|(blue collar)\b": [
+        "https://share.brendenian.net/raw/cfp1ao8r.gif"
+    ],
+    r"((a|i)(llah))|(\bhabibi\b)": ["https://share.brendenian.net/raw/bvk0dwna.png"],
+    r"(unemploy(ed|ment))": ["https://share.brendenian.net/raw/rzebgwmn.gif"],
+    r"(\bemploy(ed|ment))": ["https://share.brendenian.net/raw/kjd8a4o3.gif"],
+    r"hmm+": ["https://share.brendenian.net/raw/ucufsvit.gif"],
     r"(\b6|\bsix)(.*)(?=(7\b|seven\b))": [
-        "https://files.brendenian.net/BRNDN/etpwz8wr.png",
-        "https://files.brendenian.net/BRNDN/zryebyai.gif",
-        "https://files.brendenian.net/BRNDN/ff2mts2c.gif",
-        "https://files.brendenian.net/BRNDN/jd6loyte.gif",
-        "https://files.brendenian.net/BRNDN/jkoqru6o.gif",
+        "https://share.brendenian.net/raw/etpwz8wr.png",
+        "https://share.brendenian.net/raw/ff2mts2c.gif",
+        "https://share.brendenian.net/raw/jd6loyte.gif",
+        "https://share.brendenian.net/raw/jkoqru6o.gif",
     ],
     r"(\bcuddy\b)": [
-        "https://files.brendenian.net/BRNDN/2hkenbag.jpg",
-        "https://files.brendenian.net/BRNDN/itf0kcbz.png",
+        "https://share.brendenian.net/raw/2hkenbag.jpg",
+        "https://share.brendenian.net/raw/itf0kcbz.png",
     ],
     r"(\bwilson\b)|(\bi too am in this episode\b)": [
-        "https://files.brendenian.net/BRNDN/qmd7ylej.jpg",
-        "https://files.brendenian.net/BRNDN/gkgybi8o.jpg",
+        "https://share.brendenian.net/raw/qmd7ylej.jpg",
+        "https://share.brendenian.net/raw/gkgybi8o.jpg",
     ],
     r"(\bforeman\b)|(\bvexes\b)": [
-        "https://files.brendenian.net/BRNDN/e8b0syfl.png",
-        "https://files.brendenian.net/BRNDN/pxwlpeqf.png",
+        "https://share.brendenian.net/raw/e8b0syfl.png",
+        "https://share.brendenian.net/raw/pxwlpeqf.png",
     ],
     r"\bhouse\b": [
-        "https://files.brendenian.net/BRNDN/ntv3hf4i.jpg",
-        "https://files.brendenian.net/BRNDN/a4e4rdvi.jpg",
-        "https://files.brendenian.net/BRNDN/eadhemsz.gif",
-        "https://files.brendenian.net/BRNDN/boarxqff.jpg",
-        "https://files.brendenian.net/BRNDN/wzjtadqq.jpg",
+        "https://share.brendenian.net/raw/ntv3hf4i.jpg",
+        "https://share.brendenian.net/raw/a4e4rdvi.jpg",
+        "https://share.brendenian.net/raw/eadhemsz.gif",
+        "https://share.brendenian.net/raw/boarxqff.jpg",
+        "https://share.brendenian.net/raw/wzjtadqq.jpg",
     ],
     r"\blego man\b": [
-        "https://files.brendenian.net/BRNDN/jeyr8ysh.gif",
+        "https://share.brendenian.net/raw/jeyr8ysh.gif",
     ],
     r"\b(tory)|(mckay)\b": [
-        "https://files.brendenian.net/BRNDN/cliznyth.png",
-        "https://files.brendenian.net/BRNDN/61AXf5.png",
-        "https://files.brendenian.net/BRNDN/H8v1zH.png",
-        "https://files.brendenian.net/BRNDN/eJY-DX.png",
-        "https://files.brendenian.net/BRNDN/_duMOS.png",
-        "https://files.brendenian.net/BRNDN/oRYjp_.png",
+        "https://share.brendenian.net/raw/cliznyth.png",
+        "https://share.brendenian.net/raw/61AXf5.png",
+        "https://share.brendenian.net/raw/H8v1zH.png",
+        "https://share.brendenian.net/raw/eJY-DX.png",
+        "https://share.brendenian.net/raw/_duMOS.png",
+        "https://share.brendenian.net/raw/oRYjp_.png",
         """
         Do you want a Deputy Mayor with a proven record of business success and strong decision-making?
 
@@ -62,8 +63,8 @@ Do you want a Deputy Mayor experienced in budgeting multiple projects responsibl
 Do you want a Deputy Mayor committed to transparent and fair tendering for all jobs?
 
 Do you want a Deputy Mayor with an established track record of leadership and community results?
-        """
-    ]
+        """,
+    ],
 }
 
 

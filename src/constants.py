@@ -843,12 +843,12 @@ UNDER_CONSTRUCTION_EMBED = EmbedReply(
     "🚧🏗️ Command Under Construction 👷🛠️",
     "None",
     True,
-    url="https://files.brendenian.net/BRNDN/v6dvc85f.mp4",
-).set_image(url="https://files.brendenian.net/BRNDN/ph7selj9.png")
+    url="https://share.brendenian.net/raw/v6dvc85f.mp4",
+).set_image(url="https://share.brendenian.net/raw/ph7selj9.png")
 
 OWNER_ONLY_EMBED = EmbedReply(
     "🛑🪪 Owner Only Command 🪪🛑",
     "None",
     True,
-    url="https://files.brendenian.net/BRNDN/aks9yxvk.mp4",
-).set_image(url="https://files.brendenian.net/BRNDN/v6j1qhqu.png")
+    url="https://share.brendenian.net/raw/aks9yxvk.mp4",
+).set_image(url="https://share.brendenian.net/raw/v6j1qhqu.png")
