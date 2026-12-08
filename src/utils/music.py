@@ -1555,7 +1555,7 @@ class CustomAlbumCoverModal(discord.ui.Modal):
                     "Album Ratings - Override Cover Art - Error",
                     "albumratings",
                     error=True,
-                    description="You supplied an invalid link; an image could not be found.\n\nPlease supply a direct image link or a files.brendenian.net link.",
+                    description="You supplied an invalid link; an image could not be found.\n\nPlease supply a direct image link or a Zipline share.brendenian.net link.",
                 )
 
                 await ctx.response.send_message(embed=errorEmbed, ephemeral=True)

@@ -8,51 +8,68 @@ from sklearn.cluster import KMeans
 from html.parser import HTMLParser
 from urllib.parse import urlparse, urljoin
 
-FILE_HOST_PAGES = {"files.brendenian.net"}
+ZIPLINE_BASE_URL = "https://share.brendenian.net"
+FILE_HOST_PAGES = {"files.brendenian.net", "share.brendenian.net"}
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; DiscordBot)"}
 
 
-async def uploadToFlare(image: discord.Attachment | bytes):
-    token = os.getenv("FLARE_BENBOT_TOKEN")
+async def uploadToZipline(image: discord.Attachment | bytes):
+    token = os.getenv("ZIPLINE_BENBOT_TOKEN")
     if not token:
-        raise RuntimeError("Missing FLARE_BENBOT_TOKEN")
+        raise RuntimeError("Missing ZIPLINE_BENBOT_TOKEN")
 
-    flareEndpoint = "https://files.brendenian.net/api/files"
+    ziplineEndpoint = f"{ZIPLINE_BASE_URL}/api/upload"
 
-    # Download the file from Discord into memory asynchronously
     if isinstance(image, discord.Attachment):
         fileBytes = await image.read()
+        filename = image.filename
+        contentType = image.content_type or "application/octet-stream"
     else:
         fileBytes = image
+        filename = "upload"
+        contentType = "application/octet-stream"
 
-    # Prepare the multipart form data
     data = aiohttp.FormData()
-
     data.add_field(
         "file",
         fileBytes,
-        filename=image.filename,
-        content_type=image.content_type,
+        filename=filename,
+        content_type=contentType,
     )
 
     headers = {
-        "Authorization": f"Bearer {token}",
+        "Authorization": token,
         "Accept": "application/json",
     }
 
     async with aiohttp.ClientSession() as session:
-        async with session.post(flareEndpoint, data=data, headers=headers) as response:
+        async with session.post(
+            ziplineEndpoint, data=data, headers=headers
+        ) as response:
             if response.status != 200:
                 error_text = await response.text()
                 raise Exception(
-                    f"Flare upload failed ({response.status}): {error_text}"
+                    f"Zipline upload failed ({response.status}): {error_text}"
                 )
 
             response_data = await response.json()
-            raw_url = response_data.get("data", {}).get("rawUrl")
-            if not raw_url:
-                raise RuntimeError("Flare upload response did not include data.rawUrl")
-            return raw_url
+            if not isinstance(response_data, dict):
+                raise RuntimeError("Zipline upload response was not a JSON object")
+            files = response_data.get("files")
+            if (
+                not isinstance(files, list)
+                or not files
+                or not isinstance(files[0], dict)
+            ):
+                raise RuntimeError(
+                    "Zipline upload response did not include any uploaded files"
+                )
+            file_url = files[0].get("url")
+            if not isinstance(file_url, str) or not file_url:
+                raise RuntimeError(
+                    "Zipline upload response did not include files[0].url"
+                )
+            return urljoin(f"{ZIPLINE_BASE_URL}/", file_url)
 
 
 async def extractColours(url: str, num_colors: int = 1) -> list:
@@ -176,7 +193,7 @@ async def resolveImageUrl(url: str) -> str | None:
             if host not in FILE_HOST_PAGES:
                 return None
 
-            # files.brendenian.net page links map directly to <page>/raw
+            # File-host page links may map directly to <page>/raw.
             path = parsed.path.rstrip("/")
             if not path.endswith("/raw"):
                 rawUrl = parsed._replace(path=path + "/raw", query="", fragment="").geturl()
@@ -204,5 +221,5 @@ async def resolveImageUrl(url: str) -> str | None:
 
 
 async def urlIsImage(url: str) -> bool:
-    """True if the URL is an image, or (for files.brendenian.net) a page referencing one."""
+    """True if the URL is an image or a page on a supported file host referencing one."""
     return await resolveImageUrl(url) is not None
